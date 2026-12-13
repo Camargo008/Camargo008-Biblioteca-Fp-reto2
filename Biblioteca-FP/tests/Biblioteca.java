@@ -35,7 +35,9 @@ public class Biblioteca {
     public boolean devolver(int id) {
         Libro libro = libros.get(id);
         if (libro == null || libro.disponible()) return false;
-        libros.put(id, new Libro(id, libro.titulo(), libro.autor(), null));
+        Queue<String> cola = reservas.get(id);
+        String siguiente = cola == null ? null : cola.poll();
+        libros.put(id, new Libro(id, libro.titulo(), libro.autor(), siguiente));
         return true;
     }
 
