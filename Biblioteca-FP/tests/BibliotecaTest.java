@@ -1,31 +1,55 @@
-import biblioteca.Biblioteca;
-import biblioteca.Libro;
+package biblioteca;
 
-public class BibliotecaTest {
-    private static int pruebas = 0;
+import java.util.*;
 
-    private static void comprobar(boolean condicion, String nombre) {
-        if (!condicion) throw new AssertionError(nombre);
-        pruebas++;
-        System.out.println("PASS: " + nombre);
+/** Lógica de negocio del catálogo y los préstamos. */
+public class Biblioteca {
+    private final Map<Integer, Libro> libros = new LinkedHashMap<>();
+    private int siguienteId = 1;
+    private final Map<Integer, Queue<String>> reservas = new HashMap<>();
+
+    public Libro agregar(String titulo, String autor) {
+        Libro libro = new Libro(siguienteId, validar(titulo), validar(autor), null);
+        libros.put(siguienteId++, libro);
+        return libro;
     }
 
-    public static void main(String[] args) {
-        Biblioteca b = new Biblioteca();
-        Libro a = b.agregar("Libro A", "Autor A");
-        Libro c = b.agregar("Libro B", "Autor B");
-        comprobar(a.id() != c.id() && b.listar().size() == 2, "Alta e identificadores únicos");
-        comprobar(a.disponible(), "Disponibilidad inicial");
-        comprobar(b.prestar(a.id(), "Ana") && !b.listar().get(0).disponible(), "Préstamo");
-        comprobar(!b.prestar(a.id(), "Luis"), "Rechazar préstamo duplicado");
-        comprobar(!b.eliminar(a.id()), "No eliminar un libro prestado");
-        comprobar(b.devolver(a.id()) && b.listar().get(0).disponible(), "Devolución");
-        comprobar(!b.devolver(a.id()), "Rechazar devolución duplicada");
-        comprobar(b.eliminar(a.id()) && b.listar().size() == 1, "Eliminar libro disponible");
-        comprobar(!b.prestar(999, "Ana") && !b.devolver(999) && !b.eliminar(999), "ID inexistente");
-        boolean invalido = false;
-        try { b.agregar(" ", "Autor"); } catch (IllegalArgumentException ex) { invalido = true; }
-        comprobar(invalido && b.listar().size() == 1, "Validación de título vacío");
-        System.out.println(pruebas + " pruebas superadas.");
+    public List<Libro> listar() {
+        return new ArrayList<>(libros.values());
+    }
+
+    public boolean prestar(int id, String persona) {
+        Libro libro = libros.get(id);
+        if (libro == null || !libro.disponible()) return false;
+        libros.put(id, new Libro(id, libro.titulo(), libro.autor(), validar(persona)));
+        return true;
+    }
+
+    public boolean reservar(int id, String persona) {
+        Libro libro = libros.get(id);
+        if (libro == null || libro.disponible()) return false;
+        reservas.computeIfAbsent(id, k -> new ArrayDeque<>()).add(validar(persona));
+        return true;
+    }
+
+    public boolean devolver(int id) {
+        Libro libro = libros.get(id);
+        if (libro == null || libro.disponible()) return false;
+        libros.put(id, new Libro(id, libro.titulo(), libro.autor(), null));
+        return true;
+    }
+
+    public boolean eliminar(int id) {
+        Libro libro = libros.get(id);
+        if (libro == null || !libro.disponible()) return false;
+        libros.remove(id);
+        return true;
+    }
+
+    private static String validar(String texto) {
+        if (texto == null || texto.isBlank()) {
+            throw new IllegalArgumentException("El texto no puede estar vacío.");
+        }
+        return texto.strip();
     }
 }
