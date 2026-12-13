@@ -11,7 +11,7 @@ public class Main {
         try (Scanner entrada = new Scanner(System.in)) {
             while (true) {
                 System.out.println("\n=== Biblioteca-FP v1.0 ===");
-                System.out.println("1. Listar libros\n2. Añadir libro\n3. Prestar libro\n4. Devolver libro\n5. Eliminar libro\n6. Reservar libro\n0. Salir");
+                System.out.println("1. Listar libros\n2. Añadir libro\n3. Prestar libro\n4. Devolver libro\n5. Eliminar libro\n6. Reservar libro\n7. Ver préstamos de una persona\n0. Salir");
                 System.out.print("Opción: ");
                 if (!entrada.hasNextLine()) return;
                 String opcion = entrada.nextLine().strip();
@@ -33,7 +33,7 @@ public class Main {
                         case "3" -> {
                             int id = Integer.parseInt(leer(entrada, "ID: "));
                             String persona = leer(entrada, "Nombre del prestatario: ");
-                            System.out.println(biblioteca.prestar(id, persona) ? "Préstamo registrado." : "Libro inexistente o no disponible.");
+                            System.out.println(biblioteca.prestar(id, persona) ? "Préstamo registrado." : "Libro no disponible o límite de 3 préstamos alcanzado.");
                         }
                         case "4" -> {
                             int id = Integer.parseInt(leer(entrada, "ID: "));
@@ -47,6 +47,11 @@ public class Main {
                             int id = Integer.parseInt(leer(entrada, "ID: "));
                             String persona = leer(entrada, "Nombre: ");
                             System.out.println(biblioteca.reservar(id, persona) ? "Reserva registrada." : "No se puede reservar.");
+                        }
+                        case "7" -> {
+                            var lista = biblioteca.prestamosDe(leer(entrada, "Nombre: "));
+                            if (lista.isEmpty()) System.out.println("No tiene préstamos.");
+                            else lista.forEach(l -> System.out.println(l.id() + " | " + l.titulo()));
                         }
                         case "0" -> { System.out.println("Hasta pronto."); return; }
                         default -> System.out.println("Opción no válida.");
